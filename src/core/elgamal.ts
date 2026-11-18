@@ -35,3 +35,15 @@ export function extendedGcd(a: bigint,b: bigint,log?: string[], rows?: string[][
   if(r<0n){r=-r;u=-u;s=-s;} log?.push(`Bézout: ${a} × (${u}) + ${b} × (${s}) = ${r}.`); return {gcd:r,x:u,y:s};
 }
 export function modInverse(a: bigint,p: bigint,log?: string[],rows?:string[][]) {const r=extendedGcd(mod(a,p),p,log,rows); if(r.gcd!==1n) fail('Invers modular tidak ada.');const inv=mod(r.x,p);log?.push(`GCD = 1, jadi invers ada. Normalisasi koefisien: ((${r.x} mod ${p}) + ${p}) mod ${p} = ${inv}. Verifikasi: ${a} × ${inv} mod ${p} = ${mod(a*inv,p)}.`);return inv;}
+export function isPrime(p: bigint): boolean {
+  if(p<2n) return false; if(p===2n) return true; if(p%2n===0n) return false;
+  for(let i=3n;i*i<=p;i+=2n) if(p%i===0n) return false; return true;
+}
+export function primeFactors(n: bigint): bigint[] {
+  if(n<1n) fail('Faktorisasi membutuhkan bilangan positif.');
+  const result:bigint[]=[]; for(let d=2n;d*d<=n;d=d===2n?3n:d+2n){if(n%d===0n){result.push(d);while(n%d===0n)n/=d;}} if(n>1n)result.push(n); return result;
+}
+export function isGenerator(g: bigint,p: bigint):boolean {return p>=5n && p<=MAX_P && isPrime(p) && g>1n && g<p && primeFactors(p-1n).every(q=>modPow(g,(p-1n)/q,p)!==1n);}
+export function validatePrime(p: bigint) {if(p<5n || p>MAX_P || !isPrime(p)) fail(`p harus prima dalam rentang 5–${MAX_P} (batas lab).`);}
+function validateGroup(p:bigint,g:bigint) {validatePrime(p);if(!isGenerator(g,p)) fail('g bukan generator modulo p.');}
+function inRange(v:bigint,min:bigint,max:bigint,label:string){if(v<min||v>max)fail(`${label} harus berada pada rentang ${min}–${max}.`);}
