@@ -26,3 +26,12 @@ export function modPow(a: bigint, e: bigint, n: bigint, log?: string[], rows?: s
   log?.push(`Eksponen tersisa 0; hasil akhir r = ${r}.`);
   return r;
 }
+export function extendedGcd(a: bigint,b: bigint,log?: string[], rows?: string[][]) {
+  let r=a, next=b, u=1n,v=0n, s=0n,t=1n,i=0;
+  log?.push(`Inisialisasi: r₀=${a}, r₁=${b}; (u₀,v₀)=(1,0), (u₁,v₁)=(0,1). Setiap r = u × ${a} + v × ${b}. q = ⌊r lama / r aktif⌋; sisa = r lama − q × r aktif. Perbarui kedua koefisien dengan aturan yang sama.`);
+  while(next!==0n){const q=r/next, rem=r-q*next, nu=u-q*v, ns=s-q*t;
+    rows?.push([String(++i),String(r),String(next),String(q),String(rem),`${u} − (${q} × ${v}) = ${nu}`,`${s} − (${q} × ${t}) = ${ns}`]);
+    log?.push(`${r} = ${q} × ${next} + ${rem}`); [r,next]=[next,rem]; [u,v]=[v,nu]; [s,t]=[t,ns];}
+  if(r<0n){r=-r;u=-u;s=-s;} log?.push(`Bézout: ${a} × (${u}) + ${b} × (${s}) = ${r}.`); return {gcd:r,x:u,y:s};
+}
+export function modInverse(a: bigint,p: bigint,log?: string[],rows?:string[][]) {const r=extendedGcd(mod(a,p),p,log,rows); if(r.gcd!==1n) fail('Invers modular tidak ada.');const inv=mod(r.x,p);log?.push(`GCD = 1, jadi invers ada. Normalisasi koefisien: ((${r.x} mod ${p}) + ${p}) mod ${p} = ${inv}. Verifikasi: ${a} × ${inv} mod ${p} = ${mod(a*inv,p)}.`);return inv;}
