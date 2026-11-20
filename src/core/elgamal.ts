@@ -47,3 +47,18 @@ export function isGenerator(g: bigint,p: bigint):boolean {return p>=5n && p<=MAX
 export function validatePrime(p: bigint) {if(p<5n || p>MAX_P || !isPrime(p)) fail(`p harus prima dalam rentang 5–${MAX_P} (batas lab).`);}
 function validateGroup(p:bigint,g:bigint) {validatePrime(p);if(!isGenerator(g,p)) fail('g bukan generator modulo p.');}
 function inRange(v:bigint,min:bigint,max:bigint,label:string){if(v<min||v>max)fail(`${label} harus berada pada rentang ${min}–${max}.`);}
+export function randomBetween(min:bigint,max:bigint):bigint {
+  const span=max-min+1n; if(span<=0n)fail('Rentang acak tidak valid.'); if(span===1n)return min;
+  const bits=(span-1n).toString(2).length, bytes=Math.ceil(bits/8), mask=(1n<<BigInt(bits))-1n;
+  for(;;){const data=globalThis.crypto.getRandomValues(new Uint8Array(bytes));let v=0n;for(const b of data)v=(v<<8n)|BigInt(b);v&=mask;if(v<span)return min+v;}
+}
+function powerStep(title:string, name:string,a:bigint,e:bigint,p:bigint,trace:boolean,symbolic:string,explanation:string):[bigint,Step] {
+  const detail:string[]=[],rows:string[][]=[]; const value=modPow(a,e,p,trace?detail:undefined,trace?rows:undefined);
+  return [value,{title,symbolic,explanation,formula:`${name} = ${a}^${e} mod ${p} = ${value}`,detail,tables:trace?[{caption:'Square-and-multiply · bit terkecil terlebih dahulu',columns:['i','e','bit','basis b','r awal','r setelah bit','b² mod p','e berikut'],rows}]:[]}];
+}
+export function generateKeyPair(p:bigint,g:bigint,x?:bigint):Result<{publicKey:PublicKey;privateKey:PrivateKey}> {
+  validateGroup(p,g);const random=x===undefined; x=x??randomBetween(1n,p-2n); inRange(x,1n,p-2n,'x');
+  const [y,step]=powerStep('Hitung komponen public key','y',g,x,p,true,'y = g^x mod p','Eksponensiasi modular membentuk public key tanpa perlu menghitung pangkat penuh.');
+  const factors=primeFactors(p-1n), rows=factors.map(q=>[String(q),String((p-1n)/q),String(modPow(g,(p-1n)/q,p)),'≠ 1 · valid']);
+  return {output:{publicKey:{p,g,y},privateKey:{p,x}},trace:[{title:'Validasi parameter grup',symbolic:'g^((p−1)/q) mod p ≠ 1',explanation:'p harus prima; g harus membangkitkan grup perkalian. Uji semua faktor prima unik dari p−1.',formula:`p = ${p} (prima); p−1 = ${p-1n}; g = ${g}`,detail:[`Trial division: tidak ditemukan pembagi prima hingga √${p}.`,`Faktor prima unik p−1: ${factors.join(', ')}.`,`Rentang generator: 2 ≤ g ≤ ${p-1n}.`],tables:[{caption:'Uji primitive root',columns:['Faktor q','(p−1)/q','Hasil mod p','Status'],rows}]},{title:'Tentukan private key',symbolic:'1 ≤ x ≤ p−2',explanation:random?'Private key dipilih menggunakan CSPRNG dengan rejection sampling.':'Private key diberikan secara manual untuk eksperimen deterministik.',formula:`1 ≤ ${x} ≤ ${p-2n}`,detail:['Validasi rentang berhasil. Private key tidak boleh dibagikan.']},step,{title:'Susun pasangan kunci',formula:`Public key = (${p}, ${g}, ${y}); private key = ${x}`,detail:['Public key dipakai pengirim untuk enkripsi. Private key dipakai penerima untuk dekripsi.']}]};
+}
