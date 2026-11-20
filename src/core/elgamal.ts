@@ -72,3 +72,10 @@ function encryptUnchecked(m:bigint,key:PublicKey,k:bigint,trace:boolean,random=f
 function validatePublic(key:PublicKey){validateGroup(key.p,key.g);inRange(key.y,2n,key.p-1n,'y');}
 function validatePrivate(key:PrivateKey){validatePrime(key.p);inRange(key.x,1n,key.p-2n,'x');}
 export function encryptBlock(m:bigint,key:PublicKey,k?:bigint):Result<Cipher>{validatePublic(key);return encryptUnchecked(m,key,k??randomBetween(1n,key.p-2n),true,k===undefined);}
+function decryptUnchecked(cipher:Cipher,key:PrivateKey,trace:boolean):Result<bigint>{
+  const {p,x}=key,{c1,c2}=cipher;inRange(c1,2n,p-1n,'c1');inRange(c2,1n,p-1n,'c2');
+  const [s,a]=powerStep('Rekonstruksi shared secret','s',c1,x,p,trace,'s = c₁^x mod p','Karena c₁ = g^k dan y = g^x, penerima mendapatkan shared secret yang sama: g^(kx) mod p.');
+  const detail:string[]=[], rows:string[][]=[];const inv=modInverse(s,p,trace?detail:undefined,trace?rows:undefined);const m=mod(c2*inv,p);
+  return {output:m,trace:trace?[{title:'Validasi dan parameter blok',formula:`c₁=${c1}; c₂=${c2}; x=${x}; p=${p}`,detail:[`2 ≤ c₁=${c1} ≤ ${p-1n}; 1 ≤ c₂=${c2} ≤ ${p-1n}.`,`1 ≤ x=${x} ≤ ${p-2n}.`]},a,{title:'Cari invers modular',symbolic:'s × s⁻¹ ≡ 1 (mod p)',explanation:'Extended Euclidean Algorithm mencari koefisien Bézout; koefisien untuk s menjadi invers setelah dinormalisasi.',formula:`${s}⁻¹ mod ${p} = ${inv}`,detail,tables:[{caption:'Extended Euclidean Algorithm · pembaruan koefisien',columns:['i','r lama','r aktif','q','sisa','u baru','v baru'],rows}]},{title:'Pulihkan plaintext',symbolic:'m = c₂ × s⁻¹ mod p',formula:`m = ${c2} × ${inv} mod ${p} = ${m}`,explanation:'Invers membatalkan faktor shared secret dari ciphertext.',detail:[`${c2} × ${inv} = ${c2*inv}.`,`${c2*inv} = ${c2*inv/p} × ${p} + ${m}.`,`Plaintext numerik = ${m}. Dekripsi tidak membuktikan autentisitas pesan.`]}]:[]};
+}
+export function decryptBlock(cipher:Cipher,key:PrivateKey):Result<bigint>{validatePrivate(key);return decryptUnchecked(cipher,key,true);}
