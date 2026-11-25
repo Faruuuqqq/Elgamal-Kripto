@@ -1,0 +1,260 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ElGamal Lab — offline</title><style>:root{color-scheme:light;--bg:#f2f1ee;--bg-raised:#faf9f7;--bg-sunken:#e9e8e4;--ink:#101014;--ink-strong:#000;--muted:rgba(16,16,20,.62);--faint:rgba(16,16,20,.42);--line:rgba(16,16,20,.16);--line-strong:rgba(16,16,20,.4);--accent:#2d81ff;--accent-ink:#1659c4;--invert-bg:#101014;--invert-fg:#f2f1ee;--danger:#b3261e;--display:Archivo,'Inter Display',Arial,sans-serif;--body:Inter,Arial,sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Consolas,monospace;--pad:40px;font:16px/1.5 var(--body);background:var(--bg);color:var(--ink)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121316;--bg-raised:#101014;--bg-sunken:#060607;--ink:#f2f1ee;--ink-strong:#fff;--muted:rgba(242,241,238,.60);--faint:rgba(242,241,238,.38);--line:rgba(242,241,238,.15);--line-strong:rgba(242,241,238,.4);--accent-ink:#74aaff;--invert-bg:#fff;--invert-fg:#0b0b0c;--danger:#ff6259}
+*{box-sizing:border-box}body{margin:0}::selection{background:var(--accent);color:white}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:0;min-height:48px;padding:0 20px;font:700 11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;transition:background-color 120ms linear,color 120ms linear,opacity 150ms linear}button:hover{background:var(--invert-bg);color:var(--invert-fg)}:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}.shell{max-width:1280px;margin:auto;border-inline:1px solid var(--line);min-height:100vh}.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:stretch;min-height:49px;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--line);font:750 18px/1 var(--display);letter-spacing:-.045em;white-space:nowrap}.logo{width:24px;height:24px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:700 16px/1 var(--mono)}.navs{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto}.nav{border:0;min-height:48px;padding:0 12px;white-space:nowrap;font-weight:500;letter-spacing:.06em;display:flex;align-items:center;gap:6px}.nav.active{background:var(--invert-bg);color:var(--invert-fg)}.nav span{opacity:.65;font-size:10px}.theme{border:0;border-left:1px solid var(--line);min-width:48px;padding:0 12px}.edition{font:500 10px/1.5 var(--mono);letter-spacing:.1em;align-self:center;white-space:nowrap;margin:0 16px;color:var(--muted)}main{min-width:0}.eyebrow,.panel-kicker,.hud,.toolbar-label,footer,.step-num,.result small{font:500 11px/1.5 var(--mono);letter-spacing:.15em;text-transform:uppercase}.eyebrow{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:13px var(--pad);position:sticky;top:49px;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);color:var(--muted)}.eyebrow strong{color:var(--ink);font-weight:500}.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:center;gap:24px;padding:36px var(--pad) 40px;border-bottom:1px solid var(--line)}.hero::before,.hero::after{content:'+';position:absolute;top:-13px;font:20px/1 var(--mono);color:var(--faint)}.hero::before{left:-6px}.hero::after{right:-6px}.hero h1{font:620 clamp(40px,5vw,60px)/1.02 var(--display);font-stretch:118%;letter-spacing:-.035em;margin:0 0 16px;color:var(--ink-strong)}.hero p{font-size:18px;line-height:1.625;max-width:580px;margin:0;color:var(--muted)}.hero-meta{font:500 10px/1.5 var(--mono);letter-spacing:.12em;color:var(--accent-ink);margin-bottom:14px}.diagram{width:100%;height:132px;color:var(--muted)}.diagram text{font:10px var(--mono);fill:var(--muted)}.diagram .formula{font:600 16px var(--mono);fill:var(--ink)}.diagram .blue{stroke:var(--accent)}.warning{margin:0;padding:12px var(--pad);border-bottom:1px solid var(--line);background:var(--bg-sunken);color:var(--muted);font-size:14px}.warning::before{content:'NOTE / ';font:700 11px var(--mono);color:var(--ink)}.toolbar{display:flex;align-items:center;gap:8px;padding:16px var(--pad);border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar-label{margin-right:12px;color:var(--muted)}.toolbar button{min-height:40px}.workspace{display:grid;grid-template-columns:minmax(300px,.82fr) minmax(0,1.65fr);align-items:start}.panel{padding:28px var(--pad);min-width:0;background:var(--bg);border-bottom:1px solid var(--line)}.workspace .panel:first-child{border-right:1px solid var(--line);position:sticky;top:92px}.workspace .panel:last-child{background:var(--bg-raised);min-height:520px}.panel-kicker{color:var(--muted);margin:0 0 10px}.panel h2{font:620 30px/1.2 var(--display);letter-spacing:-.03em;margin:0 0 16px}.panel h3{font:620 21px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;color:var(--muted);font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin-top:6px;background:var(--bg-raised);border:1px solid var(--line-strong);border-radius:0;color:var(--ink);padding:11px 12px;min-height:48px;font:400 15px/1.5 var(--mono);letter-spacing:0;text-transform:none}textarea{min-height:104px;resize:vertical}.check{display:flex;align-items:center;gap:8px;letter-spacing:0;text-transform:none;font:400 14px var(--body)}input[type=checkbox]{accent-color:var(--accent-ink);width:18px;height:18px;flex-shrink:0}.primary{background:var(--invert-bg);color:var(--invert-fg);width:100%;margin:8px 0}.primary:hover{opacity:.8}.result{border:1px solid var(--line-strong);background:var(--bg-sunken);padding:16px;margin-top:16px;border-left:3px solid var(--accent)}.result small{color:var(--accent-ink)}.result pre{font:500 15px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.result button{width:100%}.empty{padding:40px 20px;border:1px dashed var(--line-strong);color:var(--muted);font-size:14px}.trace-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.trace-tools button{min-height:36px;padding:0 10px;font-size:10px}.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px;padding:24px 0;border-top:1px solid var(--line)}.step-num{background:var(--ink);color:var(--bg);text-align:center;padding:7px 4px;align-self:start}.step p{font-size:14px;line-height:1.6;margin:8px 0 12px;color:var(--muted)}.step code{display:block;font:500 14px/1.7 var(--mono);color:var(--accent-ink);overflow-wrap:anywhere;background:var(--bg-sunken);padding:10px 12px;border-left:2px solid var(--accent)}.step .symbolic{font:500 12px/1.5 var(--mono);color:var(--muted);margin:0 0 8px}.step details{margin-top:14px;font-size:14px}.step summary{cursor:pointer;font:700 10px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);padding:8px 0}.step details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.6 var(--mono);margin:8px 0;color:var(--ink)}.table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;text-align:left}caption{text-align:left;padding:10px;font:500 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg-sunken)}th,td{padding:10px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top}th{font:500 10px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em;background:var(--bg-sunken);color:var(--muted)}td{font:400 12px/1.5 var(--mono)}.trace-table td{min-width:30px}.trace-table td:nth-last-child(2),.trace-table td:nth-last-child(3){min-width:76px}.trace-table{margin:12px 0}p{color:var(--muted);margin:8px 0 16px}.muted,small{color:var(--muted)}small{display:block;font-size:12px;margin-top:6px}.error{color:var(--danger);overflow-wrap:anywhere}.pass{color:var(--accent-ink);font-weight:700}.experiment{padding:20px 0;border-top:1px solid var(--line)}footer{display:flex;justify-content:space-between;gap:12px;padding:24px var(--pad);color:var(--muted);border-top:1px solid var(--line)}.ruler{position:fixed;right:0;top:100px;bottom:20px;width:52px;z-index:20;pointer-events:none;display:none;color:var(--muted);font:9px var(--mono)}.ruler-tick{position:absolute;right:0;display:flex;align-items:center;gap:4px}.ruler-tick::after{content:'';width:12px;height:1px;background:var(--line-strong)}.ruler-tick.major::after{width:20px}.ruler-marker{position:absolute;right:0;display:flex;align-items:center;gap:3px;color:var(--accent-ink);background:var(--bg);font-weight:700}.ruler-marker::after{content:'';width:22px;height:2px;background:var(--accent)}@media(min-width:1400px){.ruler{display:block}}@media(max-width:1023px){.edition{display:none}.workspace .panel{padding:24px}.hero{grid-template-columns:1fr 220px}}@media(max-width:767px){:root{--pad:24px}.topbar{flex-wrap:wrap}.brand{height:48px;flex:1}.theme{order:1}.navs{order:2;flex-basis:100%;border-top:1px solid var(--line)}.eyebrow{top:98px}.eyebrow span:last-child{display:none}.hero{grid-template-columns:1fr;padding-block:28px}.diagram{height:105px;max-width:280px}.workspace{grid-template-columns:1fr}.workspace .panel:first-child{position:static;border-right:0}.workspace .panel:last-child{min-height:0}.step{grid-template-columns:26px minmax(0,1fr);gap:10px}.step-num{font-size:10px}.panel h2{font-size:26px}footer{flex-wrap:wrap}.nav{min-height:48px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:767px){.hero::before{left:0}.hero::after{right:0}}
+
+/* v0.3 / Verification sheets and security findings */
+.analysis-results{margin-top:24px}.analysis-summary{display:flex;align-items:center;justify-content:space-between;gap:24px;border-block:1px solid var(--line-strong);padding:20px 0;margin-bottom:24px}.analysis-summary>div{min-width:0}.analysis-summary strong{display:block;font:620 clamp(28px,4vw,44px)/1.15 var(--display);letter-spacing:-.035em;color:var(--accent-ink);margin-top:6px}.analysis-summary p{max-width:480px;margin:0;font-size:14px}.metric-label{display:block;font:500 11px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:12px 0 20px}.metric{padding:20px 18px;background:var(--bg-raised);min-width:0;position:relative}.metric strong{display:block;font:600 clamp(22px,3vw,34px)/1.25 var(--mono);letter-spacing:-.045em;margin-top:8px;overflow-wrap:anywhere;color:var(--ink)}.metric-highlight{background:var(--bg-sunken)}.metric-highlight::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}.metric-highlight strong{color:var(--accent-ink)}.metric-note{display:block;font-size:14px;color:var(--muted);margin-top:8px}.formula-strip{font:500 14px/1.7 var(--mono);overflow-wrap:anywhere;border-left:2px solid var(--accent);background:var(--bg-sunken);padding:12px 16px;margin:16px 0 24px;color:var(--accent-ink)}.vector-detail{border:1px solid var(--line-strong);margin-bottom:12px;background:var(--bg-raised)}.vector-detail>summary{display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;font:620 19px/1.3 var(--display);list-style:none}.vector-detail>summary::-webkit-details-marker{display:none}.vector-detail>summary::after{content:'+';font:500 22px var(--mono);color:var(--muted)}.vector-detail[open]>summary::after{content:'−'}.vector-detail[open]>summary{border-bottom:1px solid var(--line)}.analysis-index{display:inline-grid;place-items:center;background:var(--invert-bg);color:var(--invert-fg);width:32px;height:32px;flex-shrink:0;font:600 12px var(--mono)}.status-chip{display:inline-block;border:1px solid var(--line-strong);padding:3px 8px;font:600 10px/1.4 var(--mono);letter-spacing:.07em;margin-left:auto;white-space:nowrap}.status-chip.pass{color:var(--accent-ink);border-color:var(--accent-ink)}.vector-body{padding:24px;min-width:0}.raw-output{margin:4px 0 24px;color:var(--muted)}.raw-output summary{cursor:pointer;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}.raw-output pre{font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.trace-heading{margin-top:24px!important}.experiment-sheet{padding:28px 0 32px}.experiment-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.experiment-head h3{margin:0;font-size:26px}.experiment-sheet>p{margin-top:12px}.finding{border-left:2px solid var(--accent);padding:4px 16px;margin:0 0 4px}.finding strong{display:block;font:600 17px/1.5 var(--body);margin-top:6px;color:var(--ink)}.finding p{font-size:14px;margin:6px 0 0}.analysis-results .step{padding:20px 0}@media(max-width:767px){.analysis-summary{align-items:flex-start;flex-direction:column;gap:8px}.vector-detail>summary{padding:12px;gap:8px;font-size:16px}.vector-body{padding:12px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px}.metric strong{font-size:22px}.metric-label{font-size:10px;letter-spacing:.03em}.experiment-head h3{font-size:20px}.experiment-head .status-chip{margin-left:44px}.formula-strip{font-size:12px;padding:10px}.vector-body .step{grid-template-columns:24px minmax(0,1fr)}}
+
+.vector-name{display:flex;align-items:center;gap:24px;flex:1;min-width:0}.vector-preview{font:500 13px/1.5 var(--mono);color:var(--accent-ink);margin-left:auto;overflow-wrap:anywhere}.vector-detail .status-chip{margin-left:12px}@media(max-width:767px){.vector-name{display:block}.vector-preview{display:block;font-size:12px;margin:4px 0 0}.vector-detail .status-chip{margin-left:0}}
+</style></head><body><div class="shell"><nav class="topbar"><div class="brand"><span class="logo">∑</span>ElGamal Lab</div><div id="nav" class="navs"></div><span class="edition">LAB / 03</span><button id="theme" class="theme" aria-label="Toggle color theme">◐</button></nav><main><div class="eyebrow"><strong id="chapter">01 / KEY GENERATION</strong><span>PUBLIC-KEY CRYPTOGRAPHY · WORKBENCH</span></div><header class="hero"><div><div class="hero-meta">PRAKTIKUM KRIPTOGRAFI / 2026</div><h1 id="title"></h1><p id="lede"></p></div><svg class="diagram" viewBox="0 0 280 132" aria-label="Diagram hubungan parameter dan ciphertext" role="img" fill="none" stroke="currentColor"><ellipse cx="140" cy="66" rx="125" ry="47" stroke-opacity=".35"/><ellipse cx="140" cy="66" rx="90" ry="30" transform="rotate(-25 140 66)" stroke-opacity=".35"/><path d="M0 66H280M140 0V132" stroke-dasharray="2 5" stroke-opacity=".35"/><path d="M20 14h12m-6-6v12M248 118h12m-6-6v12"/><circle cx="27" cy="46" r="4" class="blue"/><circle cx="226" cy="101" r="4" class="blue"/><text x="15" y="36" stroke="none">p, g</text><text x="230" y="91" stroke="none">c₁, c₂</text><rect x="81" y="48" width="118" height="36" fill="var(--bg)" stroke="var(--line-strong)"/><text x="140" y="70" class="formula" text-anchor="middle" stroke="none">gˣ mod p</text><text x="8" y="126" stroke="none">FIG. 01 / ELGAMAL</text></svg>
+</header><div class="warning">Mode edukasi: parameter kecil dan trace membuka nilai rahasia. Jangan gunakan data sensitif.</div><div class="toolbar"><span class="toolbar-label">Load preset</span><button id="integerPreset">Integer / p23</button><button id="textPreset">UTF-8 / p257</button></div><div id="work"></div><footer><span>LOCAL PROCESSING · BIGINT · FROM SCRATCH</span><span>ELGAMAL LAB / V0.3</span></footer></main></div><div id="ruler" class="ruler" aria-hidden="true"></div><script>const modules={},cache={};function require(id){if(cache[id])return cache[id].exports;const m={exports:{}};cache[id]=m;modules[id](m,m.exports,require);return m.exports;}
+modules['./elgamal.ts']=(module,exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MAX_P = void 0;
+exports.parseIntStrict = parseIntStrict;
+exports.mod = mod;
+exports.modPow = modPow;
+exports.extendedGcd = extendedGcd;
+exports.modInverse = modInverse;
+exports.isPrime = isPrime;
+exports.primeFactors = primeFactors;
+exports.isGenerator = isGenerator;
+exports.validatePrime = validatePrime;
+exports.randomBetween = randomBetween;
+exports.generateKeyPair = generateKeyPair;
+exports.encryptBlock = encryptBlock;
+exports.decryptBlock = decryptBlock;
+exports.encryptText = encryptText;
+exports.decryptText = decryptText;
+exports.stringifyCipher = stringifyCipher;
+exports.parseCipher = parseCipher;
+exports.MAX_P = 4294967295n;
+function fail(message) { throw new Error(message); }
+function parseIntStrict(v) {
+    if (!/^\d+$/.test(v.trim()) || v.trim().length > 100)
+        fail('Masukkan bilangan bulat desimal nonnegatif (maks. 100 digit).');
+    return BigInt(v.trim());
+}
+function mod(a, n) { if (n <= 0n)
+    fail('Modulus harus positif.'); return ((a % n) + n) % n; }
+function modPow(a, e, n, log, rows) {
+    if (n <= 1n || e < 0n)
+        fail('Eksponen atau modulus tidak valid.');
+    let r = 1n;
+    a = mod(a, n);
+    let i = 0;
+    log?.push(`Inisialisasi: r = 1, b = ${a}, e = ${e} (biner ${e.toString(2)}₂). Baca bit dari kanan ke kiri. Jika bit=1, kalikan r dengan b lalu modulo n; jika bit=0, pertahankan r. Kuadratkan b dan bagi e dengan 2 (bulat ke bawah).`);
+    while (e > 0n) {
+        const bit = e % 2n, before = r, basis = a, product = r * a, square = a * a;
+        if (bit === 1n)
+            r = mod(product, n);
+        const next = mod(square, n), nextE = e / 2n;
+        rows?.push([String(++i), String(e), String(bit), String(basis), String(before), bit === 1n ? `${product} mod ${n} = ${r}` : `Lewati → ${r}`, `${square} mod ${n} = ${next}`, String(nextE)]);
+        a = next;
+        e = nextE;
+    }
+    log?.push(`Eksponen tersisa 0; hasil akhir r = ${r}.`);
+    return r;
+}
+function extendedGcd(a, b, log, rows) {
+    let r = a, next = b, u = 1n, v = 0n, s = 0n, t = 1n, i = 0;
+    log?.push(`Inisialisasi: r₀=${a}, r₁=${b}; (u₀,v₀)=(1,0), (u₁,v₁)=(0,1). Setiap r = u × ${a} + v × ${b}. q = ⌊r lama / r aktif⌋; sisa = r lama − q × r aktif. Perbarui kedua koefisien dengan aturan yang sama.`);
+    while (next !== 0n) {
+        const q = r / next, rem = r - q * next, nu = u - q * v, ns = s - q * t;
+        rows?.push([String(++i), String(r), String(next), String(q), String(rem), `${u} − (${q} × ${v}) = ${nu}`, `${s} − (${q} × ${t}) = ${ns}`]);
+        log?.push(`${r} = ${q} × ${next} + ${rem}`);
+        [r, next] = [next, rem];
+        [u, v] = [v, nu];
+        [s, t] = [t, ns];
+    }
+    if (r < 0n) {
+        r = -r;
+        u = -u;
+        s = -s;
+    }
+    log?.push(`Bézout: ${a} × (${u}) + ${b} × (${s}) = ${r}.`);
+    return { gcd: r, x: u, y: s };
+}
+function modInverse(a, p, log, rows) { const r = extendedGcd(mod(a, p), p, log, rows); if (r.gcd !== 1n)
+    fail('Invers modular tidak ada.'); const inv = mod(r.x, p); log?.push(`GCD = 1, jadi invers ada. Normalisasi koefisien: ((${r.x} mod ${p}) + ${p}) mod ${p} = ${inv}. Verifikasi: ${a} × ${inv} mod ${p} = ${mod(a * inv, p)}.`); return inv; }
+function isPrime(p) {
+    if (p < 2n)
+        return false;
+    if (p === 2n)
+        return true;
+    if (p % 2n === 0n)
+        return false;
+    for (let i = 3n; i * i <= p; i += 2n)
+        if (p % i === 0n)
+            return false;
+    return true;
+}
+function primeFactors(n) {
+    if (n < 1n)
+        fail('Faktorisasi membutuhkan bilangan positif.');
+    const result = [];
+    for (let d = 2n; d * d <= n; d = d === 2n ? 3n : d + 2n) {
+        if (n % d === 0n) {
+            result.push(d);
+            while (n % d === 0n)
+                n /= d;
+        }
+    }
+    if (n > 1n)
+        result.push(n);
+    return result;
+}
+function isGenerator(g, p) { return p >= 5n && p <= exports.MAX_P && isPrime(p) && g > 1n && g < p && primeFactors(p - 1n).every(q => modPow(g, (p - 1n) / q, p) !== 1n); }
+function validatePrime(p) { if (p < 5n || p > exports.MAX_P || !isPrime(p))
+    fail(`p harus prima dalam rentang 5–${exports.MAX_P} (batas lab).`); }
+function validateGroup(p, g) { validatePrime(p); if (!isGenerator(g, p))
+    fail('g bukan generator modulo p.'); }
+function inRange(v, min, max, label) { if (v < min || v > max)
+    fail(`${label} harus berada pada rentang ${min}–${max}.`); }
+function randomBetween(min, max) {
+    const span = max - min + 1n;
+    if (span <= 0n)
+        fail('Rentang acak tidak valid.');
+    if (span === 1n)
+        return min;
+    const bits = (span - 1n).toString(2).length, bytes = Math.ceil(bits / 8), mask = (1n << BigInt(bits)) - 1n;
+    for (;;) {
+        const data = globalThis.crypto.getRandomValues(new Uint8Array(bytes));
+        let v = 0n;
+        for (const b of data)
+            v = (v << 8n) | BigInt(b);
+        v &= mask;
+        if (v < span)
+            return min + v;
+    }
+}
+function powerStep(title, name, a, e, p, trace, symbolic, explanation) {
+    const detail = [], rows = [];
+    const value = modPow(a, e, p, trace ? detail : undefined, trace ? rows : undefined);
+    return [value, { title, symbolic, explanation, formula: `${name} = ${a}^${e} mod ${p} = ${value}`, detail, tables: trace ? [{ caption: 'Square-and-multiply · bit terkecil terlebih dahulu', columns: ['i', 'e', 'bit', 'basis b', 'r awal', 'r setelah bit', 'b² mod p', 'e berikut'], rows }] : [] }];
+}
+function generateKeyPair(p, g, x) {
+    validateGroup(p, g);
+    const random = x === undefined;
+    x = x ?? randomBetween(1n, p - 2n);
+    inRange(x, 1n, p - 2n, 'x');
+    const [y, step] = powerStep('Hitung komponen public key', 'y', g, x, p, true, 'y = g^x mod p', 'Eksponensiasi modular membentuk public key tanpa perlu menghitung pangkat penuh.');
+    const factors = primeFactors(p - 1n), rows = factors.map(q => [String(q), String((p - 1n) / q), String(modPow(g, (p - 1n) / q, p)), '≠ 1 · valid']);
+    return { output: { publicKey: { p, g, y }, privateKey: { p, x } }, trace: [{ title: 'Validasi parameter grup', symbolic: 'g^((p−1)/q) mod p ≠ 1', explanation: 'p harus prima; g harus membangkitkan grup perkalian. Uji semua faktor prima unik dari p−1.', formula: `p = ${p} (prima); p−1 = ${p - 1n}; g = ${g}`, detail: [`Trial division: tidak ditemukan pembagi prima hingga √${p}.`, `Faktor prima unik p−1: ${factors.join(', ')}.`, `Rentang generator: 2 ≤ g ≤ ${p - 1n}.`], tables: [{ caption: 'Uji primitive root', columns: ['Faktor q', '(p−1)/q', 'Hasil mod p', 'Status'], rows }] }, { title: 'Tentukan private key', symbolic: '1 ≤ x ≤ p−2', explanation: random ? 'Private key dipilih menggunakan CSPRNG dengan rejection sampling.' : 'Private key diberikan secara manual untuk eksperimen deterministik.', formula: `1 ≤ ${x} ≤ ${p - 2n}`, detail: ['Validasi rentang berhasil. Private key tidak boleh dibagikan.'] }, step, { title: 'Susun pasangan kunci', formula: `Public key = (${p}, ${g}, ${y}); private key = ${x}`, detail: ['Public key dipakai pengirim untuk enkripsi. Private key dipakai penerima untuk dekripsi.'] }] };
+}
+function encryptUnchecked(m, key, k, trace, random = false) {
+    const { p, g, y } = key;
+    inRange(m, 1n, p - 1n, 'm');
+    inRange(k, 1n, p - 2n, 'k');
+    const [c1, a] = powerStep('Hitung komponen pertama', 'c₁', g, k, p, trace, 'c₁ = g^k mod p', 'Komponen pertama mengirimkan informasi tentang k tanpa mengirim k secara langsung.');
+    const [s, b] = powerStep('Hitung shared secret', 's', y, k, p, trace, 's = y^k mod p', 'Shared secret menjadi faktor pengali yang menyamarkan pesan.');
+    const c2 = mod(m * s, p);
+    return { output: { c1, c2 }, trace: trace ? [{ title: 'Validasi dan parameter blok', formula: `m=${m}; k=${k}; p=${p}; g=${g}; y=${y}`, explanation: 'Pesan harus berada pada grup perkalian, dan k harus berada pada rentang yang sah.', detail: [`1 ≤ m=${m} ≤ ${p - 1n}.`, `1 ≤ k=${k} ≤ ${p - 2n}.`, random ? 'k berasal dari CSPRNG dengan rejection sampling.' : 'k manual: hanya untuk test vector atau demonstrasi.'] }, a, b, { title: 'Hitung komponen kedua', symbolic: 'c₂ = m × s mod p', formula: `c₂ = ${m} × ${s} mod ${p} = ${c2}`, explanation: 'Kalikan plaintext dengan shared secret, lalu ambil sisa pembagian terhadap p.', detail: [`Perkalian: ${m} × ${s} = ${m * s}.`, `Pembagian: ${m * s} = ${m * s / p} × ${p} + ${c2}.`, `Sisa pembagian = ${c2}.`] }, { title: 'Susun ciphertext', symbolic: 'C = (c₁, c₂)', formula: `(${c1}, ${c2})`, detail: ['Kirim kedua komponen. Nilai k dan shared secret tidak disertakan dalam ciphertext.'] }] : [] };
+}
+function validatePublic(key) { validateGroup(key.p, key.g); inRange(key.y, 2n, key.p - 1n, 'y'); }
+function validatePrivate(key) { validatePrime(key.p); inRange(key.x, 1n, key.p - 2n, 'x'); }
+function encryptBlock(m, key, k) { validatePublic(key); return encryptUnchecked(m, key, k ?? randomBetween(1n, key.p - 2n), true, k === undefined); }
+function decryptUnchecked(cipher, key, trace) {
+    const { p, x } = key, { c1, c2 } = cipher;
+    inRange(c1, 2n, p - 1n, 'c1');
+    inRange(c2, 1n, p - 1n, 'c2');
+    const [s, a] = powerStep('Rekonstruksi shared secret', 's', c1, x, p, trace, 's = c₁^x mod p', 'Karena c₁ = g^k dan y = g^x, penerima mendapatkan shared secret yang sama: g^(kx) mod p.');
+    const detail = [], rows = [];
+    const inv = modInverse(s, p, trace ? detail : undefined, trace ? rows : undefined);
+    const m = mod(c2 * inv, p);
+    return { output: m, trace: trace ? [{ title: 'Validasi dan parameter blok', formula: `c₁=${c1}; c₂=${c2}; x=${x}; p=${p}`, detail: [`2 ≤ c₁=${c1} ≤ ${p - 1n}; 1 ≤ c₂=${c2} ≤ ${p - 1n}.`, `1 ≤ x=${x} ≤ ${p - 2n}.`] }, a, { title: 'Cari invers modular', symbolic: 's × s⁻¹ ≡ 1 (mod p)', explanation: 'Extended Euclidean Algorithm mencari koefisien Bézout; koefisien untuk s menjadi invers setelah dinormalisasi.', formula: `${s}⁻¹ mod ${p} = ${inv}`, detail, tables: [{ caption: 'Extended Euclidean Algorithm · pembaruan koefisien', columns: ['i', 'r lama', 'r aktif', 'q', 'sisa', 'u baru', 'v baru'], rows }] }, { title: 'Pulihkan plaintext', symbolic: 'm = c₂ × s⁻¹ mod p', formula: `m = ${c2} × ${inv} mod ${p} = ${m}`, explanation: 'Invers membatalkan faktor shared secret dari ciphertext.', detail: [`${c2} × ${inv} = ${c2 * inv}.`, `${c2 * inv} = ${c2 * inv / p} × ${p} + ${m}.`, `Plaintext numerik = ${m}. Dekripsi tidak membuktikan autentisitas pesan.`] }] : [] };
+}
+function decryptBlock(cipher, key) { validatePrivate(key); return decryptUnchecked(cipher, key, true); }
+function encryptText(text, key) {
+    validatePublic(key);
+    if (key.p < 257n)
+        fail('Mode teks membutuhkan p ≥ 257.');
+    const bytes = new TextEncoder().encode(text);
+    if (bytes.length === 0 || bytes.length > 2048)
+        fail('Panjang teks harus 1–2048 byte UTF-8.');
+    let trace = [];
+    const output = Array.from(bytes, (byte, i) => { const m = BigInt(byte) + 1n; const r = encryptUnchecked(m, key, randomBetween(1n, key.p - 2n), i === 0, true); if (i === 0)
+        trace = [{ title: 'Encoding byte pertama', symbolic: 'm = byte + 1', explanation: 'UTF-8 menghasilkan byte, bukan karakter tunggal. Pemetaan +1 menghindari elemen nol.', formula: `${byte} + 1 = ${m}`, detail: [`Total ${bytes.length} byte/blok. Byte pertama: desimal ${byte}, hex 0x${byte.toString(16).padStart(2, '0')}, biner ${byte.toString(2).padStart(8, '0')}.`, 'Setiap blok memakai pemilihan k acak yang independen. Pada grup kecil, pengulangan tetap mungkin.'] }, ...r.trace]; return r.output; });
+    return { output, trace };
+}
+function decryptText(cipher, key) {
+    validatePrivate(key);
+    if (key.p < 257n)
+        fail('Mode teks membutuhkan p ≥ 257.');
+    if (cipher.length === 0 || cipher.length > 2048)
+        fail('Jumlah blok harus 1–2048.');
+    let trace = [];
+    const bytes = Uint8Array.from(cipher.map((c, i) => { const r = decryptUnchecked(c, key, i === 0); inRange(r.output, 1n, 256n, 'm hasil decoding'); if (i === 0)
+        trace = [...r.trace, { title: 'Decoding byte pertama', symbolic: 'byte = m − 1', formula: `${r.output} − 1 = ${r.output - 1n}`, detail: [`Byte pertama: 0x${(r.output - 1n).toString(16).padStart(2, '0')}.`, `Gabungkan ${cipher.length} byte dan decode UTF-8 secara ketat.`] }]; return Number(r.output - 1n); }));
+    return { output: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), trace };
+}
+function stringifyCipher(c) { return JSON.stringify(c.map(({ c1, c2 }) => [c1.toString(), c2.toString()])); }
+function parseCipher(text) { if (text.length > 200000)
+    fail('Ciphertext terlalu panjang.'); const raw = JSON.parse(text); if (!Array.isArray(raw) || !raw.length || raw.length > 2048)
+    fail('Gunakan array JSON pasangan ciphertext.'); return raw.map(pair => { if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(v => typeof v === 'string'))
+    fail('Setiap blok harus berupa ["c1","c2"].'); return { c1: parseIntStrict(pair[0]), c2: parseIntStrict(pair[1]) }; }); }
+
+};
+modules['./experiments.ts']=(module,exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.runVectors = runVectors;
+exports.runExperiments = runExperiments;
+const elgamal_ts_1 = require("./elgamal.ts");
+const pair = (c) => `(${c.c1}, ${c.c2})`;
+function runVectors() {
+    const keys = (0, elgamal_ts_1.generateKeyPair)(23n, 5n, 6n), { publicKey, privateKey } = keys.output;
+    const a = (0, elgamal_ts_1.encryptBlock)(13n, publicKey, 3n), b = (0, elgamal_ts_1.encryptBlock)(13n, publicKey, 4n), d = (0, elgamal_ts_1.decryptBlock)(a.output, privateKey);
+    const common = [{ label: 'Prime p', value: '23' }, { label: 'Generator g', value: '5' }, { label: 'Public key y', value: String(publicKey.y) }];
+    const enc = (k) => [...common, { label: 'Plaintext m', value: '13' }, { label: 'Ephemeral key k', value: k }];
+    const make = (name, expected, actual, inputs, trace, formula, expectedRaw = expected, actualRaw = actual) => ({ name, expected, actual, inputs, trace, formula, expectedRaw, actualRaw, pass: expectedRaw === actualRaw });
+    return [make('Key generation', '8', String(publicKey.y), [...common.slice(0, 2), { label: 'Private key x', value: '6' }], keys.trace, 'y = gˣ mod p'), make('Encryption k=3', '(10, 9)', pair(a.output), enc('3'), a.trace, 'c₁ = gᵏ mod p; c₂ = m × yᵏ mod p', '[["10","9"]]', (0, elgamal_ts_1.stringifyCipher)([a.output])), make('Encryption k=4', '(4, 3)', pair(b.output), enc('4'), b.trace, 'c₁ = gᵏ mod p; c₂ = m × yᵏ mod p', '[["4","3"]]', (0, elgamal_ts_1.stringifyCipher)([b.output])), make('Decryption', '13', String(d.output), [{ label: 'Prime p', value: '23' }, { label: 'Private key x', value: '6' }, { label: 'Ciphertext (c₁, c₂)', value: pair(a.output) }], d.trace, 's = c₁ˣ mod p; m = c₂ × s⁻¹ mod p')];
+}
+function runExperiments() {
+    const { publicKey, privateKey } = (0, elgamal_ts_1.generateKeyPair)(23n, 5n, 6n).output;
+    const a = (0, elgamal_ts_1.encryptBlock)(13n, publicKey, 3n).output, b = (0, elgamal_ts_1.encryptBlock)(13n, publicKey, 4n).output, c = (0, elgamal_ts_1.encryptBlock)(7n, publicKey, 3n).output;
+    const recovered = (0, elgamal_ts_1.mod)(c.c2 * (0, elgamal_ts_1.modInverse)(a.c2, 23n) * 13n, 23n);
+    let found = 0n;
+    for (let x = 1n; x <= 21n; x++)
+        if ((0, elgamal_ts_1.modPow)(5n, x, 23n) === publicKey.y) {
+            found = x;
+            break;
+        }
+    const altered = { ...a, c2: (0, elgamal_ts_1.mod)(a.c2 * 2n, 23n) }, da = (0, elgamal_ts_1.decryptBlock)(a, privateKey).output, db = (0, elgamal_ts_1.decryptBlock)(b, privateKey).output, dt = (0, elgamal_ts_1.decryptBlock)(altered, privateKey).output;
+    return [
+        { title: 'Randomized encryption', category: 'SIFAT ALGORITMA', context: 'Plaintext m = 13 dan public key sama. Hanya nilai k yang diubah.', detail: `k=3 → ${pair(a)}; k=4 → ${pair(b)}. Hasil dekripsi: ${da} dan ${db}.`, metrics: [{ label: 'Enkripsi A · k = 3', value: pair(a), note: `Dekripsi → ${da}`, highlight: true }, { label: 'Enkripsi B · k = 4', value: pair(b), note: `Dekripsi → ${db}`, highlight: true }], formula: `Cₐ ≠ Cᵦ; mₐ = mᵦ = ${da}`, finding: 'Ciphertext berbeda, plaintext kembali sama.', lesson: 'Gunakan k acak baru untuk setiap blok; variasi ciphertext saja tidak membuktikan keamanan.' },
+        { title: 'Ephemeral key reuse', category: 'KERENTANAN', context: 'Dua pesan dummy, m₁ = 13 dan m₂ = 7, memakai k = 3 yang sama.', detail: `Dari plaintext pertama dan kedua ciphertext, plaintext kedua pulih: ${recovered}.`, metrics: [{ label: 'Ciphertext A · m₁ = 13', value: pair(a) }, { label: 'Ciphertext B · m₂ = 7', value: pair(c) }, { label: 'Plaintext B terungkap', value: String(recovered), highlight: true }], formula: `m₂ = ${c.c2} × ${a.c2}⁻¹ × 13 mod 23 = ${recovered}`, finding: 'Pemakaian ulang k membocorkan pesan kedua jika pesan pertama diketahui.', lesson: 'Jangan sengaja memakai kembali k; grup kecil juga rawan tabrakan acak.' },
+        { title: 'Weak parameters', category: 'KERENTANAN', context: 'Cari x pada rentang 1–21 untuk grup edukasi p = 23, g = 5.', detail: `Pencarian x dari public key y=8 menghasilkan x=${found}.`, metrics: [{ label: 'Modulus p', value: '23' }, { label: 'Public key y', value: String(publicKey.y) }, { label: 'Private key ditemukan', value: String(found), highlight: true }], formula: `5ˣ mod 23 = 8 → x = ${found} (kandidat pertama)`, finding: 'Private key dapat ditemukan dengan pencarian pada grup kecil.', lesson: 'Parameter kecil hanya cocok untuk simulasi, bukan keamanan nyata.' },
+        { title: 'Ciphertext tampering', category: 'KERENTANAN', context: 'Ubah c₂ menjadi 2 × c₂ mod 23 tanpa mengubah c₁.', detail: `Ciphertext berubah menjadi ${pair(altered)}. Dekripsi menjadi ${dt} tanpa error.`, metrics: [{ label: 'Ciphertext asli', value: pair(a), note: `Plaintext → ${da}` }, { label: 'Ciphertext diubah', value: pair(altered), note: `Dekripsi → ${dt}`, highlight: true }], formula: `c₂′ = 2 × ${a.c2} mod 23 = ${altered.c2}; m′ = 2 × ${da} mod 23 = ${dt}`, finding: 'Pesan berubah tanpa error atau peringatan integritas.', lesson: 'Textbook ElGamal tidak memberikan autentikasi atau integritas.' }
+    ];
+}
+
+};
+
+const core = require('./elgamal.ts'), exp = require('./experiments.ts');
+const $=id=>document.getElementById(id), n=core.parseIntStrict;
+let page='Key Generation';const pages=['Key Generation','Encryption','Decryption','Test Vectors','Security Lab'];
+const state={p:'23',g:'5',x:'6',y:'8',k:'3',m:'13',text:'Halo 👋',cipher:'[["10","9"]]',mode:'integer',autoX:false,autoK:true};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;}
+function clear(){for(const id of ['result','trace','error'])if($(id))$(id).replaceChildren();if($('trace'))$('trace').append(el('div','Jalankan operasi untuk melihat perhitungan aktual.','empty'));}
+function field(parent,key,title,type='input'){const l=el('label',title),i=el(type);i.value=state[key];i.spellcheck=false;i.addEventListener('input',()=>{state[key]=i.value;clear();});l.append(i);parent.append(l);return i;}
+function check(parent,key,title){const l=el('label',undefined,'check'),i=el('input');i.type='checkbox';i.checked=state[key];i.onchange=()=>{state[key]=i.checked;render();};l.append(i,document.createTextNode(title));parent.append(l);}
+function preset(text){Object.assign(state,{p:text?'257':'23',g:text?'3':'5',x:'6',y:String(core.generateKeyPair(text?257n:23n,text?3n:5n,6n).output.publicKey.y),mode:text?'text':'integer',m:'13',k:'3',autoX:false,autoK:text,cipher:text?'':'[["10","9"]]'});render();}
+function traceTable(t){const wrap=el('div',undefined,'table-wrap trace-table'),table=el('table'),cap=el('caption',t.caption),thead=el('thead'),head=el('tr'),body=el('tbody');t.columns.forEach(c=>head.append(el('th',c)));thead.append(head);t.rows.forEach(row=>{const tr=el('tr');row.forEach(v=>tr.append(el('td',v)));body.append(tr);});table.append(cap,thead,body);wrap.append(table);return wrap;}
+function showTrace(steps,root=$('trace')){root.replaceChildren();const tools=el('div',undefined,'trace-tools');tools.append(button('Expand all',()=>root.querySelectorAll('details').forEach(d=>d.open=true)),button('Collapse all',()=>root.querySelectorAll('details').forEach(d=>d.open=false)));root.append(tools);steps.forEach((s,i)=>{const a=el('article',undefined,'step'),d=el('div');a.append(el('span',String(i+1).padStart(2,'0'),'step-num'),d);d.append(el('h3',s.title));if(s.explanation)d.append(el('p',s.explanation));if(s.symbolic)d.append(el('div',s.symbolic,'symbolic'));d.append(el('code',s.formula));if(s.detail.length||s.tables?.length){const details=el('details');details.open=true;details.append(el('summary','Rincian perhitungan'));s.detail.forEach(t=>details.append(el('pre',t)));(s.tables||[]).forEach(t=>details.append(traceTable(t)));d.append(details);}root.append(a);});}
+function result(text,next){const r=el('div',undefined,'result');r.append(el('small','OPERATION RESULT'),el('pre',text));if(next)r.append(button('Continue →',()=>{page=next;render();}));$('result').replaceChildren(r);}
+function perform(){clear();try{let r;if(page===pages[0]){r=core.generateKeyPair(n(state.p),n(state.g),state.autoX?undefined:n(state.x));state.x=String(r.output.privateKey.x);state.y=String(r.output.publicKey.y);if(!state.autoX){const x=$('fields').querySelectorAll('input')[2];if(x)x.value=state.x;}result(`Public key (p,g,y): (${state.p}, ${state.g}, ${state.y})\nPrivate key x: ${state.x}`,pages[1]);}else if(page===pages[1]){const key={p:n(state.p),g:n(state.g),y:n(state.y)};r=state.mode==='integer'?core.encryptBlock(n(state.m),key,state.autoK?undefined:n(state.k)):core.encryptText(state.text,key);state.cipher=core.stringifyCipher(state.mode==='integer'?[r.output]:r.output);result(state.cipher,pages[2]);}else{const key={p:n(state.p),x:n(state.x)},c=core.parseCipher(state.cipher);if(state.mode==='integer'&&c.length!==1)throw Error('Mode integer memerlukan tepat satu blok.');r=state.mode==='integer'?core.decryptBlock(c[0],key):core.decryptText(c,key);result(String(r.output));}showTrace(r.trace);}catch(e){$('error').textContent=e.message;}}
+function metrics(items){const grid=el('div',undefined,'metric-grid');items.forEach(m=>{const cell=el('div',undefined,'metric '+(m.highlight?'metric-highlight':''));cell.append(el('span',m.label,'metric-label'),el('strong',m.value));if(m.note)cell.append(el('span',m.note,'metric-note'));grid.append(cell);});return grid;}
+function analysisSummary(label,value,note){const wrap=el('div',undefined,'analysis-summary'),d=el('div');d.append(el('span',label,'metric-label'),el('strong',value));wrap.append(d,el('p',note));return wrap;}
+function showVectors(out,rows){out.className='analysis-results';const summary=analysisSummary('VERIFICATION RESULT',`${rows.filter(v=>v.pass).length}/${rows.length} passed`,'Expected output dibandingkan dengan hasil aktual dari core ElGamal.');summary.setAttribute('role','status');out.append(summary);const tools=el('div',undefined,'trace-tools');tools.append(button('Expand all tests',()=>out.querySelectorAll('.vector-detail').forEach(d=>d.open=true)),button('Collapse all tests',()=>out.querySelectorAll('.vector-detail').forEach(d=>d.open=false)));out.append(tools);rows.forEach((v,i)=>{const detail=el('details',undefined,'vector-detail'),head=el('summary'),body=el('div',undefined,'vector-body');const name=el('span',v.name,'vector-name');name.append(el('span',`${v.expected} → ${v.actual}`,'vector-preview'));head.append(el('span',String(i+1).padStart(2,'0'),'analysis-index'),name,el('span',v.pass?'PASS':'FAIL','status-chip '+(v.pass?'pass':'error')));body.append(el('h3','Input parameters'),metrics(v.inputs),el('div',v.formula,'formula-strip'),el('h3','Output comparison'),metrics([{label:'Expected output',value:v.expected},{label:'Actual output',value:v.actual,highlight:true,note:v.pass?'Identik dengan expected':'Tidak cocok dengan expected'}]));if(v.expectedRaw!==v.expected){const raw=el('details',undefined,'raw-output');raw.append(el('summary','Raw JSON / exact comparison'),el('pre',`Expected: ${v.expectedRaw}\nActual:   ${v.actualRaw}`));body.append(raw);}const trace=el('div');body.append(el('h3','Step-by-step trace','trace-heading'),trace);showTrace(v.trace,trace);detail.append(head,body);out.append(detail);});}
+function showExperiments(out,rows){out.className='analysis-results';out.append(analysisSummary('EXPERIMENTS EXECUTED',String(rows.length).padStart(2,'0'),'Parameter tetap: p = 23, g = 5, x = 6, y = 8. Semua data dummy.'));rows.forEach((e,i)=>{const a=el('article',undefined,'experiment experiment-sheet'),head=el('div',undefined,'experiment-head'),finding=el('div',undefined,'finding');head.append(el('span',String(i+1).padStart(2,'0'),'analysis-index'),el('h3',e.title),el('span',e.category,'status-chip'));finding.append(el('span','TEMUAN','metric-label'),el('strong',e.finding),el('p',e.lesson));a.append(head,el('p',e.context),metrics(e.metrics),el('div',e.formula,'formula-strip'),finding);out.append(a);});}
+function render(){const nav=$('nav');nav.replaceChildren();pages.forEach((p,i)=>{const b=button(`0${i+1}  ${p}`,()=>{page=p;render();window.scrollTo(0,0);},'nav '+(p===page?'active':''));if(p===page)b.setAttribute('aria-current','page');nav.append(b);});$('title').textContent=page[0]+page.slice(1).toLowerCase();$('chapter').textContent=`0${pages.indexOf(page)+1} / ${page}`;$('lede').textContent=['Bentuk pasangan kunci publik dan privat, lalu telusuri setiap operasi modular.','Ubah pesan menjadi pasangan ciphertext. Amati bagaimana k membentuk shared secret.','Pulihkan pesan dengan private key dan invers modular.','Bandingkan keluaran aktual dengan nilai referensi latihan.','Uji karakteristik dan batas keamanan textbook ElGamal.'][pages.indexOf(page)];const work=$('work');work.replaceChildren();if(page===pages[3]||page===pages[4]){const p=el('section',undefined,'panel'),out=el('div');p.append(el('h2',page===pages[3]?'Test vector latihan':'Security experiments'),el('p',page===pages[3]?'Belum merupakan test vector resmi Panduan Project.':'Eksperimen dengan parameter dan pesan dummy.'),button(page===pages[3]?'Run tests':'Run experiments',()=>{out.replaceChildren();if(page===pages[3])showVectors(out,exp.runVectors());else showExperiments(out,exp.runExperiments());},'primary'),out);work.append(p);return;}
+const wrap=el('div',undefined,'workspace'),a=el('section',undefined,'panel'),b=el('section',undefined,'panel'),fields=el('div',undefined,'fields');fields.id='fields';a.append(el('div','01 / Parameters','panel-kicker'),el('h2','Input parameters'),fields);field(fields,'p','Prime p');if(page!==pages[2])field(fields,'g','Generator g');if(page===pages[1])field(fields,'y','Public key y');if(page===pages[2]||(page===pages[0]&&!state.autoX))field(fields,'x','Private key x');if(page===pages[0])check(a,'autoX','Generate x secara acak (CSPRNG)');else{const l=el('label','Plaintext mode'),sel=el('select');for(const [v,t] of [['integer','Integer'],['text','UTF-8 text']]){const o=el('option',t);o.value=v;sel.append(o);}sel.value=state.mode;sel.onchange=()=>{state.mode=sel.value;render();};l.append(sel);a.append(l);if(page===pages[1]){if(state.mode==='integer'){field(a,'m','Plaintext m');check(a,'autoK','Generate k secara acak (CSPRNG)');if(!state.autoK)field(a,'k','Ephemeral key k (manual)');}else{field(a,'text','Plaintext','textarea');a.append(el('small','p ≥ 257 · k acak per byte · m = byte + 1'));}}else{field(a,'cipher','Ciphertext JSON','textarea');a.append(el('small','Format: [["c1","c2"]]'));}}
+const error=el('p',undefined,'error'),out=el('div'),trace=el('div');error.id='error';error.setAttribute('role','alert');out.id='result';trace.id='trace';a.append(button(page===pages[0]?'Generate key pair':page===pages[1]?'Encrypt message':'Decrypt message',perform,'primary'),error,out);b.append(el('div','02 / Calculation log','panel-kicker'),el('h2','Step-by-step trace'),el('p',page===pages[0]?'Key generation':'Rincian blok pertama','muted'),trace);wrap.append(a,b);work.append(wrap);clear();}
+const theme=$('theme');function setTheme(t){document.documentElement.dataset.theme=t;theme.textContent=t==='dark'?'☀':'◐';theme.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');}let saved;try{saved=localStorage.getItem('elgamal-theme')}catch{}setTheme(saved==='dark'||saved==='light'?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));theme.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('elgamal-theme',t)}catch{}};
+const ruler=$('ruler');for(let i=0;i<=100;i+=5){const tick=el('div',i%10===0?String(i):'',`ruler-tick ${i%10===0?'major':''}`);tick.style.top=`${i}%`;ruler.append(tick);}const marker=el('div','000%','ruler-marker');ruler.append(marker);function progress(){const max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.round(scrollY/max*100):0;marker.style.top=`${p}%`;marker.textContent=String(p).padStart(3,'0')+'%';}addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);new ResizeObserver(progress).observe(document.body);
+$('integerPreset').onclick=()=>preset(false);$('textPreset').onclick=()=>preset(true);render();
+</script></body></html>
