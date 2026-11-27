@@ -7,3 +7,5 @@ test('modPow matches naive calculation for small parameters',()=>{for(let a=1n;a
 test('inverse and missing inverse',()=>{assert.equal(modInverse(6n,23n),4n);assert.throws(()=>modInverse(6n,12n));});
 test('prime and generator checks',()=>{assert.equal(isPrime(23n),true);assert.equal(isPrime(21n),false);assert.equal(isGenerator(5n,23n),true);assert.equal(isGenerator(4n,23n),false);});
 test('example vectors',()=>assert.ok(runVectors().every(v=>v.pass)));
+test('round trip exhaustive tiny group',()=>{for(let x=1n;x<=21n;x++){const {publicKey,privateKey}=generateKeyPair(23n,5n,x).output;for(let m=1n;m<=22n;m++)for(let k=1n;k<=21n;k++)assert.equal(decryptBlock(encryptBlock(m,publicKey,k).output,privateKey).output,m);}});
+test('trace derived from operations',()=>{const r=encryptBlock(13n,publicKey,3n);assert.equal(r.output.c2,9n);assert.ok(r.trace[1].detail.length>0);assert.ok(decryptBlock(r.output,privateKey).trace[2].detail.length>0);});
