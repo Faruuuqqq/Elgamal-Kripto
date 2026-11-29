@@ -41,3 +41,16 @@ Slide Pertemuan 12 merujuk pada Panduan Project terpisah, khususnya Bagian 4 unt
 ## Status verifikasi
 
 13/13 Node tests lulus, termasuk 9.702 kombinasi round-trip grup kecil. Core dan experiments lolos TypeScript strict check. GUI offline diuji dengan Chromium melalui Playwright `set_content` (key generation, integer dan UTF-8 round-trip, vector latihan 4/4, security lab); akses navigasi file/localhost dibatasi kebijakan lingkungan pengujian. Instalasi npm gagal karena DNS registry tidak tersedia, sehingga React build dan pengujian UI React masih perlu dilakukan di perangkat pengguna.
+
+## v0.2 — Engineering sheet & expanded trace
+
+- Design adapted from the supplied ArtCraft DESIGN.md: warm paper, 1px rules, sharp corners, mono labels, sticky top navigation and numbered chapter bar, blue scroll indicator, light/dark themes. The orbit is a compact static mathematical drafting diagram rather than the source site's 3D marketing hero. Font families use locally installed fonts or system fallbacks; no font files are bundled.
+- Trace opens expanded by default. It includes symbolic equations, substitutions, explanations, binary exponent, square-and-multiply tables, EEA quotient and Bézout-coefficient tables, modular reduction and inverse verification. Data is produced by the real core functions. Expand/collapse all controls are available.
+- Mode text traces the first UTF-8 byte (one block); subsequent blocks are processed with independent random k. Small groups may repeat k by chance. Trace discloses secrets; educational use only.
+- Regenerate standalone: `node scripts/build-offline.cjs` after installing dependencies. Official test vectors and encoding rules remain pending the separate Panduan Project.
+
+## v0.3 — Test vectors & security lab
+
+Each exercise vector includes input parameters, expected/actual values, exact serialized comparison for ciphertext, and trace from the actual operation. Expand/collapse individual tests or all tests. The Security Lab renders mathematical tuples, outcome values and findings in structured grids rather than inline JSON. The core encryption/decryption behavior is unchanged. The official guide is still pending.
+
+Verification v0.3: 18/18 Node tests pass. Standalone Chromium verified: all four vector previews, expand/collapse, actual trace tables, raw JSON, security results, dark mode, and mobile width. React TSX syntax checked; full React dependency build not verified here. Use `npm install && npm run build` locally.
