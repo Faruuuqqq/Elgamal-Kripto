@@ -1,56 +1,135 @@
-# ElGamal Lab — v0.3
+# ElGamal Lab
 
-Aplikasi praktikum kriptografi client-side. Implementasi textbook ElGamal dan operasi matematika ditulis sendiri; tidak menggunakan library kriptografi instan. Hanya untuk edukasi, bukan produksi.
+ElGamal Lab adalah aplikasi web untuk belajar cara kerja enkripsi kunci publik ElGamal. Aplikasi ini membangkitkan pasangan kunci, mengenkripsi pesan, mendekripsi pesan tersandi, dan menampilkan setiap langkah perhitungannya.
+
+Semua perhitungan berjalan di browser: tidak ada server, tidak ada data yang dikirim, dan tidak ada library kriptografi pihak ketiga. Algoritma serta aritmetika BigInt ditulis sendiri agar prosesnya bisa diperiksa baris per baris.
+
+Proyek ini disusun untuk Praktikum Kriptografi 2026 dan hanya untuk tujuan edukasi.
+
+## Apa itu ElGamal?
+
+ElGamal adalah salah satu skema enkripsi kunci publik. Setiap orang memegang dua kunci: kunci publik yang boleh dibagikan untuk mengunci pesan, dan kunci privat yang disimpan untuk membukanya.
+
+Kunci publik aman diketahui orang lain karena memulihkan kunci privat dari sana menuntut penyelesaian logaritma diskret, yaitu menebak pangkat yang dipakai. Pada modulus yang besar, perhitungan itu sangat berat.
+
+Aplikasi ini memperlihatkan seluruh proses tersebut, termasuk angka-angka antara yang biasanya disembunyikan oleh pustaka kriptografi siap pakai.
+
+## Tim penyusun
+
+| Nama | NPM | Bagian |
+| --- | --- | --- |
+| Achmad Faruq Mahdison | 140810240080 | Inti algoritma dan aritmetika modular |
+| Aliya Zahra Nurazizah | 140810240081 | Antarmuka, visualisasi perhitungan, aplikasi mandiri |
+| Muhammad Razky Nur | 140810240035 | Pengujian, evaluasi keamanan, dokumentasi |
 
 ## Menjalankan
 
-**Offline:** buka `offline.html` menggunakan browser modern. Tidak membutuhkan npm, internet, atau server. Jika browser lokal membatasi file, gunakan `python3 -m http.server 8000` di folder proyek lalu akses `http://localhost:8000/offline.html`.
+### Tanpa instalasi
 
-**React + TypeScript:** gunakan Node.js 22.13+ dan npm.
+Buka `offline.html` di browser modern. Berkas itu sudah memuat seluruh kode, CSS, dan diagram, sehingga tidak membutuhkan npm, internet, atau server.
+
+Sebagian browser membatasi berkas lokal. Jika halaman tidak tampil, jalankan server statis dari folder proyek:
+
+```bash
+python3 -m http.server 8000
+```
+
+lalu buka `http://localhost:8000/offline.html`.
+
+### Versi pengembangan
+
+Membutuhkan Node.js 22.13 atau lebih baru.
 
 ```bash
 npm install
-npm run dev
-npm test
-npm run build
+npm run dev      # server pengembangan
+npm test         # menjalankan 18 pengujian
+npm run build    # pemeriksaan tipe dan build produksi
 ```
 
-`npm test` menggunakan Node test runner bawaan dan dapat dijalankan tanpa instalasi dependency pada Node 22.13+. Untuk membuat ulang offline HTML setelah mengubah core atau UI offline: `node scripts/build-offline.cjs` setelah `npm install`.
+`npm test` memakai test runner bawaan Node dan dapat dijalankan tanpa `npm install`.
 
-## Demo
+Jika inti algoritma atau UI offline diubah, bangun ulang berkas mandiri dengan:
 
-1. Klik **Preset integer**; buka **Key Generation** dan klik Generate key pair. p=23, g=5, x=6 → y=8.
-2. Continue to Encryption; preset menetapkan m=13, k=3 manual. Encrypt → `[["10","9"]]`.
-3. Continue to Decryption; Decrypt → 13. Buka rincian square-and-multiply dan Extended Euclidean pada trace.
-4. Klik **Preset UTF-8** dan gunakan Encryption → Decryption untuk teks Unicode. Setiap byte dipetakan menjadi m=byte+1, lalu dienkripsi menggunakan k acak independen.
-5. Test Vectors → Run tests. Security Lab → Run experiments.
+```bash
+node scripts/build-offline.cjs
+```
 
-## Struktur
+## Fitur
 
-- `src/core/elgamal.ts`: BigInt math, validasi prima/generator, CSPRNG sampling, key generation, encryption/decryption, encoding, trace.
-- `src/core/experiments.ts`: empat contoh vector latihan dan eksperimen keamanan dengan data dummy.
-- `src/main.tsx`, `src/style.css`: React GUI dan stylesheet.
-- `tests/core.test.ts`: 13 pengujian inti menggunakan Node test runner.
-- `scripts/offline-ui.js`, `scripts/build-offline.cjs`: GUI offline yang menggunakan core TypeScript yang sama.
-- `offline.html`: hasil build offline, seluruh kode dan CSS tertanam.
+- **Pembangkitan kunci** dari prima `p`, generator `g`, dan private key `x`. `x` dapat diisi manual atau diambil dari CSPRNG.
+- **Enkripsi dan dekripsi** dalam dua mode: bilangan bulat dan teks UTF-8. Mode teks memecah pesan menjadi blok per byte dan menerima panjang 1 sampai 2.048 byte.
+- **Jejak perhitungan (trace)** berisi rumus, substitusi nilai, tabel square-and-multiply, tabel Extended Euclidean, dan verifikasi invers modular.
+- **Test vector** berisi empat kasus acuan beserta perbandingan nilai yang diharapkan dan nilai aktual.
+- **Security Lab** berisi empat eksperimen: enkripsi teracak, penggunaan ulang `k`, parameter lemah, dan manipulasi ciphertext.
+- **Tampilan** responsif dengan mode terang dan gelap.
 
-## Keterbatasan dan requirement pending
+## Mencoba dalam satu menit
 
-Slide Pertemuan 12 merujuk pada Panduan Project terpisah, khususnya Bagian 4 untuk test vector. Panduan belum tersedia; vector latihan tidak diklaim sebagai vector resmi. Encoding, padding dan detail khusus algoritma perlu disesuaikan setelah panduan tersedia. Rentang p dibatasi 5–4.294.967.295 agar trial division dan faktorisasi p−1 praktis untuk GUI edukasi. Mode teks p≥257, maksimal 2048 byte. Grup yang digunakan adalah grup perkalian penuh modulo prima dengan generator primitive root; tidak mengklaim IND-CPA, autentikasi, integritas, keamanan parameter, atau ketahanan side-channel. Trace menampilkan x/k/shared secret. Jangan gunakan data sensitif. CSPRNG dengan rejection sampling mengurangi bias, bukan menjamin tidak terjadi pengulangan k. Semua ciphertext diserialisasikan sebagai pasangan string desimal.
+1. Buka halaman **Key Generation**, pilih preset *Integer / p23*, lalu klik **Generate key pair**. Dengan `p = 23`, `g = 5`, `x = 6`, diperoleh `y = 8`.
+2. Lanjut ke **Encryption**. Preset sudah mengisi `m = 13` dan `k = 3`. Hasilnya `[["10","9"]]`.
+3. Lanjut ke **Decryption**, klik **Decrypt**. Hasilnya kembali `13`. Buka rincian pada trace untuk melihat tabel square-and-multiply dan Extended Euclidean.
+4. Pilih preset *UTF-8 / p257* untuk mencoba teks non-ASCII. Setiap byte dipetakan menjadi `m = byte + 1` dan dienkripsi dengan `k` acak yang berbeda per blok.
+5. Buka **Test Vectors** lalu klik **Run tests**, dan **Security Lab** lalu klik **Run experiments**.
 
-## Status verifikasi
+## Struktur berkas
 
-13/13 Node tests lulus, termasuk 9.702 kombinasi round-trip grup kecil. Core dan experiments lolos TypeScript strict check. GUI offline diuji dengan Chromium melalui Playwright `set_content` (key generation, integer dan UTF-8 round-trip, vector latihan 4/4, security lab); akses navigasi file/localhost dibatasi kebijakan lingkungan pengujian. Instalasi npm gagal karena DNS registry tidak tersedia, sehingga React build dan pengujian UI React masih perlu dilakukan di perangkat pengguna.
+```
+src/
+  core/
+    elgamal.ts        aritmetika modular, validasi, kunci, enkripsi, dekripsi, encoding, trace
+    experiments.ts    test vector latihan dan eksperimen keamanan
+  main.tsx            antarmuka React
+  style.css           stylesheet
+tests/
+  core.test.ts        18 pengujian inti
+scripts/
+  offline-ui.js       antarmuka versi mandiri
+  build-offline.cjs   pembangun offline.html
+  diagram.svg         diagram untuk versi mandiri
+index.html            entri versi React
+offline.html          hasil build mandiri
+```
 
-## v0.2 — Engineering sheet & expanded trace
+## Pengujian
 
-- Design adapted from the supplied ArtCraft DESIGN.md: warm paper, 1px rules, sharp corners, mono labels, sticky top navigation and numbered chapter bar, blue scroll indicator, light/dark themes. The orbit is a compact static mathematical drafting diagram rather than the source site's 3D marketing hero. Font families use locally installed fonts or system fallbacks; no font files are bundled.
-- Trace opens expanded by default. It includes symbolic equations, substitutions, explanations, binary exponent, square-and-multiply tables, EEA quotient and Bézout-coefficient tables, modular reduction and inverse verification. Data is produced by the real core functions. Expand/collapse all controls are available.
-- Mode text traces the first UTF-8 byte (one block); subsequent blocks are processed with independent random k. Small groups may repeat k by chance. Trace discloses secrets; educational use only.
-- Regenerate standalone: `node scripts/build-offline.cjs` after installing dependencies. Official test vectors and encoding rules remain pending the separate Panduan Project.
+Delapan belas pengujian mencakup operasi modular, uji primalitas dan generator, invers modular, round-trip enkripsi dan dekripsi, encoding UTF-8 (termasuk karakter Unicode), penolakan input tidak valid, format JSON, rentang bilangan acak, serta ketepatan trace dan hasil eksperimen.
 
-## v0.3 — Test vectors & security lab
+Salah satu pengujian menjalankan seluruh kombinasi `x`, `m`, dan `k` pada `p = 23`, yaitu 21 × 22 × 21 = 9.702 kombinasi, dan memastikan setiap pesan kembali setelah dekripsi.
 
-Each exercise vector includes input parameters, expected/actual values, exact serialized comparison for ciphertext, and trace from the actual operation. Expand/collapse individual tests or all tests. The Security Lab renders mathematical tuples, outcome values and findings in structured grids rather than inline JSON. The core encryption/decryption behavior is unchanged. The official guide is still pending.
+## Istilah
 
-Verification v0.3: 18/18 Node tests pass. Standalone Chromium verified: all four vector previews, expand/collapse, actual trace tables, raw JSON, security results, dark mode, and mobile width. React TSX syntax checked; full React dependency build not verified here. Use `npm install && npm run build` locally.
+| Simbol | Arti |
+| --- | --- |
+| `p` | bilangan prima yang menjadi modulus grup |
+| `g` | generator (primitive root) dari grup modulo `p` |
+| `x` | kunci privat, dipilih dari 1 sampai `p − 2` |
+| `y` | kunci publik, dihitung sebagai `g^x mod p` |
+| `k` | bilangan acak sesi, dipakai sekali untuk setiap enkripsi |
+| `m` | pesan yang sudah diubah menjadi bilangan |
+| `c₁`, `c₂` | dua bagian pesan tersandi |
+| `s` | shared secret, dihitung oleh kedua pihak |
+
+## Batasan
+
+Ini implementasi textbook ElGamal untuk pembelajaran. Beberapa hal yang perlu diketahui sebelum memakainya:
+
+- **Modulus dibatasi** pada 5 sampai 4.294.967.295 agar uji primalitas dan faktorisasi `p − 1` tetap cepat. Batas ini jauh dari ukuran yang aman.
+- **Trace menampilkan nilai rahasia**, termasuk `x`, `k`, dan shared secret. Jangan memakai data sensitif.
+- **Tidak ada autentikasi maupun integritas.** Ciphertext dapat diubah dan tetap terdekripsi menjadi pesan lain tanpa peringatan.
+- **Tidak ada klaim IND-CPA** dan tidak ada perlindungan terhadap side-channel.
+- **Grup yang dipakai** adalah grup perkalian penuh modulo prima dengan generator primitive root, bukan subgrup berorde prima.
+- **CSPRNG dengan rejection sampling** mengurangi bias pemilihan bilangan, tetapi tidak menjamin `k` tidak pernah berulang.
+- **Test vector bersifat latihan**, bukan test vector resmi dari Panduan Project.
+
+## Riwayat versi
+
+- **v0.1** Implementasi inti ElGamal, aritmetika modular, dan antarmuka dasar.
+- **v0.2** Tata letak engineering sheet, trace rinci, tema terang dan gelap, serta versi mandiri.
+- **v0.3** Test vector, Security Lab, dan 18 pengujian otomatis.
+
+## Referensi
+
+- T. ElGamal, "A Public Key Cryptosystem and a Signature Scheme Based on Discrete Logarithms," *IEEE Transactions on Information Theory*, vol. 31, no. 4, 1985.
+- J. Hoffstein, J. Pipher, J. H. Silverman, *An Introduction to Mathematical Cryptography*, 2nd ed., Springer, 2014.
+- A. J. Menezes, P. C. van Oorschot, S. A. Vanstone, *Handbook of Applied Cryptography*, CRC Press, 1996.
