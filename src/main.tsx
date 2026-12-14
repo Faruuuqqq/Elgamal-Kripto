@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import {
   generateKeyPair,
   encryptBlock,
@@ -35,6 +37,56 @@ const descriptions = [
   'Bandingkan keluaran aktual dengan nilai referensi latihan.',
   'Uji karakteristik dan batas keamanan textbook ElGamal.',
 ];
+
+function toLatex(expr: string): string {
+  let s = expr
+    .replace(/⁻¹/g, '^{-1}')
+    .replace(/ˣ/g, '^{x}')
+    .replace(/₁/g, '_1')
+    .replace(/₂/g, '_2')
+    .replace(/ₐ/g, '_a')
+    .replace(/ᵦ/g, '_b')
+    .replace(/−/g, '-')
+    .replace(/×/g, ' \\times ')
+    .replace(/≠/g, ' \\neq ')
+    .replace(/≤/g, ' \\le ')
+    .replace(/≥/g, ' \\ge ')
+    .replace(/→/g, ' \\to ')
+    .replace(/≡/g, ' \\equiv ')
+    .replace(/′/g, "'");
+
+  // Convert ^(expr) or ^token to ^{...}
+  s = s.replace(/\^\(([^()]+(?:\([^()]*\)[^()]*)*)\)/g, '^{$1}');
+  s = s.replace(/\^([a-zA-Z0-9]+)/g, '^{$1}');
+
+  // Format (mod p) and mod
+  s = s.replace(/\(mod\s+([^)]+)\)/g, '\\pmod{$1}');
+  s = s.replace(/\bmod\b/g, '\\bmod');
+
+  // Wrap Indonesian prose notes in \text{...}
+  s = s.replace(/\((prima|kandidat pertama)\)/g, '\\text{($1)}');
+  s = s.replace(/\bPublic key\b/g, '\\text{Public key}');
+  s = s.replace(/\bprivate key\b/g, '\\text{private key}');
+
+  return s;
+}
+
+function MathFormula({ text }: { text: string }) {
+  try {
+    const html = katex.renderToString(toLatex(text), {
+      throwOnError: false,
+      displayMode: false,
+    });
+    return (
+      <span
+        className="math-formula"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  } catch {
+    return <span>{text}</span>;
+  }
+}
 
 const field = (label: string, value: string, change: (v: string) => void) => (
   <label>
@@ -125,8 +177,14 @@ function Trace({ steps }: { steps: Step[] }) {
               <div>
                 <h3>{s.title}</h3>
                 {s.explanation && <p>{s.explanation}</p>}
-                {s.symbolic && <div className="symbolic">{s.symbolic}</div>}
-                <code>{s.formula}</code>
+                {s.symbolic && (
+                  <div className="symbolic">
+                    <MathFormula text={s.symbolic} />
+                  </div>
+                )}
+                <code>
+                  <MathFormula text={s.formula} />
+                </code>
                 {(s.detail.length > 0 || !!s.tables?.length) && (
                   <details open>
                     <summary>Rincian perhitungan</summary>
@@ -231,7 +289,9 @@ function VectorResults({ rows }: { rows: Vector[] }) {
           <div className="vector-body">
             <h3>Input parameters</h3>
             <Metrics items={v.inputs} />
-            <div className="formula-strip">{v.formula}</div>
+            <div className="formula-strip">
+              <MathFormula text={v.formula} />
+            </div>
 
             <h3>Output comparison</h3>
             <Metrics
@@ -287,7 +347,9 @@ function ExperimentResults({ rows }: { rows: Experiment[] }) {
           </div>
           <p>{e.context}</p>
           <Metrics items={e.metrics} />
-          <div className="formula-strip">{e.formula}</div>
+          <div className="formula-strip">
+            <MathFormula text={e.formula} />
+          </div>
           <div className="finding">
             <span className="metric-label">TEMUAN</span>
             <strong>{e.finding}</strong>
